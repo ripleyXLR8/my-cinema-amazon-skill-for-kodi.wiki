@@ -1,38 +1,49 @@
-# 🎬 Welcome to the My Cinema Wiki
+# Home: My Cinema - Project Overview
 
-**My Cinema** is a dockerized Amazon Alexa Skill designed to provide intelligent voice control for your Kodi media center. By leveraging **TMDB Helper** as an abstraction layer, it allows you to start movies and TV shows using your favorite video player add-on (like Fen Light).
-
-## ✨ Why My Cinema?
-
-Unlike basic remote control skills, My Cinema acts as a smart middleware bridging Amazon Alexa, Trakt.tv, TheMovieDB, and your local Kodi instance. 
-
-With its major **2.0 update**, the project introduces a modern Web UI Control Panel, making deployment and monitoring easier than ever.
-
-## 🚀 Key Features
-
-* **🗣️ Voice-Activated Playback:** Launch movies or specific episodes using natural language (English & French supported).
-* **🧠 Smart Resume (Trakt.tv):** Ask to *"Resume [Show]"*, and the skill will automatically fetch your *Next Up* episode from your Trakt history and play it.
-* **🖥️ Web UI Dashboard:** Monitor your TMDB API status, Kodi connectivity, and authorize your Trakt account without writing a single manual API request.
-* **⚡ Intelligent Power Management:** The skill ensures your device is awake before sending playback commands:
-  * **Android TV (Nvidia Shield):** Uses Wake-on-LAN (WoL) and ADB Wakeup commands.
-  * **LibreELEC / OpenELEC:** Uses native Kodi JSON-RPC and HDMI-CEC.
-* **🛠️ Fen Light Auto-Patcher:** Includes an automated background task (via ADB or SSH) that patches the Fen Light add-on to allow external library calls, ensuring your skill works even after the add-on is updated.
-
-## 📱 Platform Support
-
-My Cinema is optimized for two main ecosystems:
-1. **Android TV** (Focus on Nvidia Shield TV) - Controlled via ADB & WoL.
-2. **LibreELEC / OpenELEC** (Focus on Raspberry Pi) - Controlled via SSH & native Kodi API.
-
-## 📚 Where to start?
-
-Follow our step-by-step guide to get your skill running:
-
-1. [Prerequisites](1.-Prerequisites)
-2. [Kodi & TMDB Helper Setup](2.-Kodi-&-TMDB-Helper-Setup)
-3. [Docker Deployment](3.-Docker-Deployment)
-4. [Trakt & Alexa Configuration](4.-Trakt-&-Alexa-Configuration)
-5. [Voice Commands](5.-Voice-Commands)
+Welcome to the **My Cinema** technical documentation. This project is a robust, containerized middleware designed to bridge Amazon Alexa voice commands with Kodi media center installations, specifically optimized for the *Fen Light* add-on via *TMDB Helper*.
 
 ---
-*Built with ❤️ and Vibe Coding (Google Gemini).*
+
+## 🏗️ Technical Architecture
+
+My Cinema operates as a Python-based microservice packaged in a Docker container. It acts as an abstraction layer between external voice inputs and your media player's internal JSON-RPC API.
+
+### Core Stack
+*   **Backend:** Python 3.9 (Flask)
+*   **Deployment:** Docker (containerized for portability)
+*   **Interfaces:** Web UI (Control Panel) & REST API (Alexa Webhook)
+*   **External Integration:** 
+    *   **Kodi JSON-RPC:** For transport control and media playback.
+    *   **Trakt.tv API:** For synchronization and intelligent "Resume" features.
+    *   **TMDB API:** For metadata lookups and media identification.
+    *   **Management protocols:** ADB (Android) or SSH/SFTP (LibreELEC) for system maintenance.
+
+### Key Components
+*   **`app.py`:** The heart of the application. It handles the Flask routing, Alexa Intent dispatching, power management (Wake-on-LAN/ADB), and the background thread responsible for the **Fen Light Auto-Patcher**.
+*   **Auto-Patcher Middleware:** A unique feature that monitors `kodi_utils.py` (located at `/sdcard/...` on Android or `/storage/...` on LibreELEC) to ensure external playback calls remain functional despite add-on updates.
+*   **Web UI Control Panel:** Accessible on port `5000`, it provides real-time health checks for TMDB/Trakt, simplifies OAuth token generation, and allows manual power control of the target device.
+
+---
+
+## 🧠 The "Vibe Coding" Philosophy
+
+**My Cinema** is a proud result of **"Vibe Coding"**. The entire architecture—from the decision to use a custom Patcher for *Fen Light* to the implementation of the dual-platform (Android/LibreELEC) power management system—was conceptualized and refined through an iterative, high-level conversation with the **Google Gemini** AI model. 
+
+This approach allowed for rapid prototyping and clean, maintainable code structure, proving that complex automation projects can be successfully realized through natural language engineering.
+
+---
+
+## 🇫🇷 Présentation Générale
+
+**My Cinema** est une solution middleware conteneurisée permettant de piloter votre installation **Kodi** (via l'add-on *Fen Light*) à la voix grâce à Alexa. Le projet repose sur une architecture **Flask** robuste et est conçu pour être déployé via **Docker**, garantissant une séparation nette entre l'environnement hôte et l'application.
+
+### Architecture Technique
+*   **Backend :** Python 3.9 propulsé par Flask, gérant les requêtes de l'API Alexa.
+*   **Déploiement :** Docker (recommandé en `network_mode: host` pour le WoL).
+*   **Patching Automatique :** Le service vérifie périodiquement l'intégrité de `plugin.video.fenlight/resources/lib/modules/kodi_utils.py` pour garantir la compatibilité des appels externes.
+*   **Gestion d'énergie :** Support hybride :
+    *   **Android (Nvidia Shield) :** Utilise `adb` (Android Debug Bridge) pour réveiller l'appareil et lancer l'activité Kodi.
+    *   **LibreELEC/OpenELEC :** Utilise `paramiko` (SSH) pour les opérations systèmes.
+
+### Philosophie "Vibe Coding"
+Ce projet est une expérimentation pure en **"Vibe Coding"**. L'ensemble de l'architecture, de la gestion des tokens Trakt via l'interface Web (`/setup`) jusqu'à la logique de patch dynamique des fichiers Kodi, a été conçue par interaction directe avec **Google Gemini**. Cette méthode illustre la puissance du développement assisté par IA pour résoudre des problèmes techniques complexes de manière fluide et structurée.
